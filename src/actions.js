@@ -51,10 +51,18 @@ export function UpdateActions(self) {
 		set: {
 			name: 'Set duration',
 			options: [
-				{ type: 'textinput', id: 'time', label: 'Duration', default: '5:00', tooltip: TIME_TOOLTIP },
+				{
+					type: 'textinput',
+					id: 'time',
+					label: 'Duration',
+					default: '5:00',
+					tooltip: TIME_TOOLTIP,
+					useVariables: true,
+				},
 				{
 					type: 'dropdown',
 					id: 'start',
+					disableAutoExpression: true,
 					label: 'Then',
 					default: 'keep',
 					choices: [
@@ -83,6 +91,7 @@ export function UpdateActions(self) {
 				{
 					type: 'dropdown',
 					id: 'direction',
+					disableAutoExpression: true,
 					label: 'Direction',
 					default: 'add',
 					choices: [
@@ -90,7 +99,7 @@ export function UpdateActions(self) {
 						{ id: 'subtract', label: 'Subtract' },
 					],
 				},
-				{ type: 'textinput', id: 'time', label: 'Amount', default: '1:00', tooltip: TIME_TOOLTIP },
+				{ type: 'textinput', id: 'time', label: 'Amount', default: '1:00', tooltip: TIME_TOOLTIP, useVariables: true },
 			],
 			callback: ({ options }) => {
 				// The direction comes from the dropdown, so a typed sign is ignored.
@@ -115,6 +124,7 @@ export function UpdateActions(self) {
 				{
 					type: 'dropdown',
 					id: 'direction',
+					disableAutoExpression: true,
 					label: 'Direction',
 					default: 'faster',
 					choices: [
@@ -143,6 +153,7 @@ export function UpdateActions(self) {
 				{
 					type: 'dropdown',
 					id: 'mode',
+					disableAutoExpression: true,
 					label: 'Overlay',
 					default: 'togglevisible',
 					choices: [
@@ -179,6 +190,7 @@ export function UpdateActions(self) {
 				{
 					type: 'dropdown',
 					id: 'direction',
+					disableAutoExpression: true,
 					label: 'Direction',
 					default: 'next',
 					choices: [
@@ -214,8 +226,22 @@ export function UpdateActions(self) {
 		thresholds: {
 			name: 'Colour thresholds',
 			options: [
-				{ type: 'textinput', id: 'warn', label: 'Amber from (time left)', default: '3:00', tooltip: TIME_TOOLTIP },
-				{ type: 'textinput', id: 'critical', label: 'Red from (time left)', default: '1:00', tooltip: TIME_TOOLTIP },
+				{
+					type: 'textinput',
+					id: 'warn',
+					label: 'Amber from (time left)',
+					default: '3:00',
+					tooltip: TIME_TOOLTIP,
+					useVariables: true,
+				},
+				{
+					type: 'textinput',
+					id: 'critical',
+					label: 'Red from (time left)',
+					default: '1:00',
+					tooltip: TIME_TOOLTIP,
+					useVariables: true,
+				},
 			],
 			callback: ({ options }) => {
 				const warnSeconds = parseTime(options.warn)
@@ -235,6 +261,7 @@ export function UpdateActions(self) {
 				{
 					type: 'dropdown',
 					id: 'mode',
+					disableAutoExpression: true,
 					label: 'Set to',
 					default: 'toggle',
 					choices: [

@@ -6,6 +6,17 @@ import { UpdateVariableDefinitions, variableValuesFromState } from './variables.
 import { UpdatePresets } from './presets.js'
 import { TimerConnection } from './connection.js'
 
+/** The state field each feedback depends on, so a state only re-checks the feedbacks it affects. */
+const FEEDBACK_STATE_FIELDS = {
+	phase: 'phase',
+	running: 'running',
+	paused: 'running',
+	overlay_visible: 'visible',
+	presenter_view: 'presenterView',
+	speed: 'speedPercent',
+	layout: 'layout',
+}
+
 // Companion (module base 2.x) loads the default export as the instance class.
 export { UpgradeScripts }
 
@@ -143,7 +154,9 @@ export default class PPTimerInstance extends InstanceBase {
 	/** Layout names offered in actions, feedbacks and presets follow the ones saved in PPTimer (1.1.0+). */
 	updateLayouts() {
 		const layouts = this.settings?.layouts
-		const names = Array.isArray(layouts) ? layouts.map((l) => String(l.name)) : []
+		const names = Array.isArray(layouts)
+			? layouts.filter((l) => l && typeof l === 'object').map((l) => String(l.name))
+			: []
 		if (names.length === 0 || JSON.stringify(names) === JSON.stringify(this.layoutNames)) return
 		this.layoutNames = names
 		this.updateActions()
@@ -152,13 +165,22 @@ export default class PPTimerInstance extends InstanceBase {
 	}
 
 	setState(state) {
+		const previous = this.state
 		this.state = state
 		if (!state) {
 			this.settings = null
 			this.commands = []
 		}
 		this.setVariableValues(variableValuesFromState(state))
-		this.checkAllFeedbacks()
+		// Connecting or disconnecting changes everything; otherwise most states only move the countdown text.
+		if (!previous || !state) {
+			this.checkAllFeedbacks()
+			return
+		}
+		const changed = Object.entries(FEEDBACK_STATE_FIELDS)
+			.filter(([, field]) => previous[field] !== state[field])
+			.map(([feedbackId]) => feedbackId)
+		if (changed.length > 0) this.checkFeedbacks(...changed)
 	}
 
 	/**

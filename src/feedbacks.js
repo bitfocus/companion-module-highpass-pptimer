@@ -85,6 +85,7 @@ export function UpdateFeedbacks(self) {
 				{
 					type: 'dropdown',
 					id: 'mode',
+					disableAutoExpression: true,
 					label: 'When',
 					default: 'changed',
 					choices: [

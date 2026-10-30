@@ -2,7 +2,7 @@
 	"$schema": "../node_modules/@companion-module/base/assets/manifest.schema.json",
 	"type": "connection",
 	"id": "highpass-pptimer",
-	"name": "pptimer",
+	"name": "PPTimer",
 	"shortname": "pptimer",
 	"description": "Control the PPTimer countdown on the PowerPoint / Keynote presenter view or any screen (Windows and Mac)",
 	"version": "0.0.0",

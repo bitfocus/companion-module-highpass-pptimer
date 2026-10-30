@@ -8,7 +8,7 @@ const DARK = combineRgb(30, 30, 30)
 function button(text, actions, extra = {}) {
 	return {
 		type: 'simple',
-		name: text.replace(/\\n/g, ' '),
+		name: extra.name ?? text.replace(/\\n/g, ' '),
 		style: { text, size: 'auto', color: WHITE, bgcolor: DARK, ...extra.style },
 		steps: [{ down: actions, up: [] }],
 		feedbacks: extra.feedbacks ?? [],
@@ -34,6 +34,7 @@ export function UpdatePresets(self) {
 
 	const presets = {
 		display_toggle: button(v('remaining'), [action('toggle')], {
+			name: 'Countdown display (start / pause)',
 			feedbacks: phaseFeedbacks,
 		}),
 		start: button('▶ START', [action('start')], {
@@ -42,7 +43,7 @@ export function UpdatePresets(self) {
 		pause: button('❚❚ PAUSE', [action('pause')], {
 			feedbacks: [{ feedbackId: 'paused', options: {}, style: { bgcolor: combineRgb(180, 110, 0), color: WHITE } }],
 		}),
-		reset: button('RESET\\n' + v('duration'), [action('reset')]),
+		reset: button('RESET\\n' + v('duration'), [action('reset')], { name: 'Reset' }),
 		restart: button('RESTART', [action('restart')]),
 		add_1m: button('+1 min', [action('add', { direction: 'add', time: '1:00' })]),
 		sub_1m: button('−1 min', [action('add', { direction: 'subtract', time: '1:00' })]),
@@ -61,6 +62,7 @@ export function UpdatePresets(self) {
 			feedbacks: [{ feedbackId: 'speed', options: { mode: 'slower' }, style: { bgcolor: combineRgb(40, 100, 170) } }],
 		}),
 		speed_normal: button('SPEED\\n' + v('speed'), [action('speed_set', { percent: 100 })], {
+			name: 'Speed display (back to 100%)',
 			style: { color: combineRgb(160, 160, 160) },
 			feedbacks: [
 				{
@@ -79,6 +81,7 @@ export function UpdatePresets(self) {
 			feedbacks: [{ feedbackId: 'overlay_visible', options: {}, style: { bgcolor: combineRgb(0, 90, 170) } }],
 		}),
 		layout_next: button('LAYOUT\\n' + v('layout'), [action('layout_step', { direction: 'next' })], {
+			name: 'Next layout',
 			style: { size: '14' },
 		}),
 		presenter_status: button('PRESENTER\\nVIEW', [], {

@@ -13,6 +13,7 @@ export class TimerConnection {
 		this.ws = null
 		this.closed = false
 		this.retryTimer = null
+		this.connectTimer = null
 		this.watchdog = null
 		this.lastMessageAt = 0
 		this.heartbeatSeen = false
@@ -35,7 +36,7 @@ export class TimerConnection {
 		const fail = (reason) => {
 			if (this.ws !== ws) return
 			this.ws = null
-			clearTimeout(connectTimer)
+			clearTimeout(this.connectTimer)
 			clearInterval(this.watchdog)
 			try {
 				ws.close()
@@ -48,7 +49,8 @@ export class TimerConnection {
 		}
 
 		// An unreachable host can leave the TCP connect hanging for a minute or more.
-		const connectTimer = setTimeout(() => fail('connect timeout'), 5000)
+		clearTimeout(this.connectTimer)
+		this.connectTimer = setTimeout(() => fail('connect timeout'), 5000)
 
 		const armWatchdog = () => {
 			clearInterval(this.watchdog)
@@ -62,7 +64,7 @@ export class TimerConnection {
 
 		ws.addEventListener('open', () => {
 			if (this.ws !== ws) return
-			clearTimeout(connectTimer)
+			clearTimeout(this.connectTimer)
 			this.lastMessageAt = Date.now()
 			this.lastStateKey = null
 			this.onStatus('ok')
@@ -79,7 +81,8 @@ export class TimerConnection {
 			} catch {
 				return
 			}
-			if (msg?.type === 'state' && !this.heartbeatSeen) {
+			if (!msg || typeof msg !== 'object') return
+			if (msg.type === 'state' && !this.heartbeatSeen) {
 				// The add-in only repeats an unchanged state as its heartbeat.
 				const key = stateKey(msg)
 				if (key === this.lastStateKey) {
@@ -88,7 +91,11 @@ export class TimerConnection {
 				}
 				this.lastStateKey = key
 			}
-			this.onMessage(msg)
+			try {
+				this.onMessage(msg)
+			} catch (e) {
+				this.log('error', `Failed to handle PPTimer message: ${e?.message ?? e}`)
+			}
 		})
 
 		ws.addEventListener('close', (event) => fail(event.reason || `connection closed (${event.code})`))
@@ -111,6 +118,7 @@ export class TimerConnection {
 
 	close() {
 		this.closed = true
+		clearTimeout(this.connectTimer)
 		clearTimeout(this.retryTimer)
 		clearInterval(this.watchdog)
 		const ws = this.ws
